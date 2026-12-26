@@ -7,6 +7,26 @@
 <p class="lead">{{ user.username }}，這裡是你收藏的景點。可以填上預計出遊日與備註。</p>
 
 {% if favorites %}
+<section class="trip-calendar" aria-labelledby="tripCalendarTitle">
+  <div class="trip-calendar-header">
+    <div>
+      <h2 id="tripCalendarTitle">行程月曆</h2>
+      <p id="tripCalendarMonth" class="trip-calendar-month" aria-live="polite"></p>
+    </div>
+    <div class="trip-calendar-controls" aria-label="切換月曆月份">
+      <button type="button" class="btn btn-outline" id="tripCalendarPrevious" data-track="行程月曆：上個月">上個月</button>
+      <button type="button" class="btn btn-outline" id="tripCalendarToday" data-track="行程月曆：回到本月">回到本月</button>
+      <button type="button" class="btn btn-outline" id="tripCalendarNext" data-track="行程月曆：下個月">下個月</button>
+    </div>
+  </div>
+  <p class="hint">點選或移到日期上的景點標籤，可查看備註並前往景點詳情。</p>
+  <div class="trip-calendar-weekdays" aria-hidden="true">
+    <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+  </div>
+  <div class="trip-calendar-grid" id="tripCalendarGrid" aria-label="行程月曆"></div>
+  <p class="hint trip-calendar-empty" id="tripCalendarEmpty" role="status" hidden>目前尚未排定出遊日期，請在下方景點行程填寫預計出遊日。</p>
+  <p class="hint trip-calendar-empty" id="tripCalendarMonthEmpty" role="status" hidden>這個月尚無排定行程，可切換月份查看其他安排。</p>
+</section>
 <div class="trip-share">
   <button type="button" class="btn btn-primary" id="copyTrip" data-track="複製行程清單">複製行程清單（分享給夥伴）</button>
   <span id="tripShareStatus" class="trip-share-status" role="status" aria-live="polite"></span>
@@ -40,4 +60,7 @@
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/trip-share.js' %}" defer></script>{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/trip-calendar.js' %}" defer></script>
+<script src="{% static 'js/trip-share.js' %}" defer></script>
+{% endblock %}

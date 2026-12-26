@@ -4,15 +4,24 @@
 <div class="auth-box">
   <h1>會員註冊</h1>
   <p class="lead">註冊後可以把景點加入我的行程，記錄出遊日與備註。</p>
+  <p class="register-reassurance">免填真實姓名、電話或地址，只需帳號與密碼即可收藏行程。</p>
   <form method="post" novalidate>
     {% csrf_token %}
     {% for field in form %}
     <div class="field">
       <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {% if field.name == 'password1' or field.name == 'password2' %}
+      <div class="password-field">
+        {{ field }}
+        <button type="button" class="password-toggle" data-target="{{ field.id_for_label }}" aria-label="顯示密碼" aria-pressed="false">顯示</button>
+      </div>
+      {% else %}
       {{ field }}
+      {% endif %}
       {% if field.errors %}{% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}{% endif %}
-      {% if field.help_text and field.name != 'password1' %}<small>{{ field.help_text|safe }}</small>{% endif %}
-      {% if field.name == 'password1' %}<small>至少 8 個字元，不可全為數字，也不要和帳號太相似。</small>{% endif %}
+      {% if field.name == 'username' %}<small id="{{ field.id_for_label }}_helptext">帳號最多 150 個字元，可使用英文字母、數字及 @、+、-、_、.。</small>{% endif %}
+      {% if field.name == 'password1' %}<small id="{{ field.id_for_label }}_helptext">密碼至少 8 個字元；請避免全為數字或與帳號過於相似。</small>{% endif %}
+      {% if field.name == 'password2' %}<small id="{{ field.id_for_label }}_helptext">請再次輸入相同密碼確認。</small>{% endif %}
     </div>
     {% endfor %}
     <button class="btn btn-primary btn-block" type="submit">註冊並登入</button>

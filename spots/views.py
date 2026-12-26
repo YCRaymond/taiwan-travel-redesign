@@ -46,6 +46,16 @@ SORTS = {
 WALKING = {"low": "輕鬆", "mid": "中等", "high": "較費力"}
 
 
+def _filter_toggle_url(params, key, value):
+    updated = params.copy()
+    if updated.get(key) == value:
+        updated.pop(key, None)
+    else:
+        updated[key] = value
+    query = updated.urlencode()
+    return f"{reverse('spots:results')}?{query}" if query else reverse("spots:results")
+
+
 def _published():
     return Spot.objects.filter(is_published=True).select_related("county", "town").prefetch_related("themes")
 
@@ -161,6 +171,10 @@ def results(request):
             "fav_ids": fav_ids,
             "query_string": params.urlencode(),
             "edit_url": f"{reverse('spots:search')}?{params.urlencode()}",
+            "transit_active": transit,
+            "walking_easy_active": walking == "low",
+            "transit_toggle_url": _filter_toggle_url(params, "transit", "1"),
+            "walking_toggle_url": _filter_toggle_url(params, "walking", "low"),
             "flow": FLOWS.get(flow_key),
             "result_counties": other_counties,
         },

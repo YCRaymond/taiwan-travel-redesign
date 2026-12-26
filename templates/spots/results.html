@@ -13,6 +13,11 @@
     {% endfor %}
   </dl>
   <p class="count">共 <strong>{{ spots|length }}</strong> 筆{% if result_counties %}，分布於：{{ result_counties|join:"、" }}{% endif %}</p>
+  <div class="quick-filter-chips" aria-label="快速切換篩選條件">
+    <span class="quick-filter-label">快速篩選</span>
+    <a class="filter-chip{% if transit_active %} is-active{% endif %}" href="{{ transit_toggle_url }}" data-track="快速篩選：大眾運輸可達"{% if transit_active %} aria-current="true"{% endif %}>🚆 大眾運輸可達</a>
+    <a class="filter-chip{% if walking_easy_active %} is-active{% endif %}" href="{{ walking_toggle_url }}" data-track="快速篩選：步行負擔輕鬆"{% if walking_easy_active %} aria-current="true"{% endif %}>🚶 步行負擔輕鬆</a>
+  </div>
   <div class="condition-actions">
     <a class="btn btn-primary" href="{{ edit_url }}" data-track="修改查詢條件">修改條件</a>
     <a class="btn btn-outline" href="{% url 'spots:results' %}" data-track="清除全部篩選">清除全部篩選</a>

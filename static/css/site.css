@@ -166,6 +166,12 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
 .tab-panel details summary { cursor: pointer; color: var(--teal); font-weight: 700; }
 .transport-links a { font-weight: 700; text-decoration-thickness: .12em; text-underline-offset: .15em; overflow-wrap: anywhere; }
 .maps-link { margin-top: .35rem; }
+.lodging-link { margin: .35rem 0 0 .4rem; }
+.map-embed {
+  width: 100%; max-width: 100%; aspect-ratio: 16 / 9; min-height: 14rem; max-height: 32rem;
+  overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); margin: .8rem 0 4rem;
+}
+.map-embed iframe { display: block; width: 100%; height: 100%; min-height: 14rem; border: 0; }
 .decide { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-top: 1rem; max-width: 520px; }
 .decide h2 { margin-top: 0; }
 .decide form { margin: 0; }
@@ -177,6 +183,38 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
 .trip-list { display: grid; gap: .8rem; }
 .trip-share { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin: 1rem 0; }
 .trip-share-status { color: var(--teal); font-weight: 700; }
+.trip-calendar {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1rem; margin: 1.2rem 0;
+}
+.trip-calendar-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; }
+.trip-calendar-header h2 { margin: 0; }
+.trip-calendar-month { margin: .15rem 0 0; color: var(--muted); font-weight: 700; }
+.trip-calendar-controls { display: flex; flex-wrap: wrap; gap: .4rem; }
+.trip-calendar-controls .btn { padding: .4rem .7rem; }
+.trip-calendar-weekdays, .trip-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+.trip-calendar-weekdays { margin-top: .8rem; text-align: center; color: var(--muted); font-size: .85rem; font-weight: 700; }
+.trip-calendar-day {
+  min-width: 0; min-height: 6rem; padding: .35rem; overflow-wrap: anywhere;
+  background: #fff; border: 1px solid var(--line); border-radius: 6px;
+}
+.trip-calendar-day.is-outside { background: #f3f6f7; color: #89949b; }
+.trip-calendar-day.has-events { background: var(--teal-soft); border-color: var(--teal); }
+.trip-calendar-day-number { display: block; font-size: .85rem; font-weight: 700; }
+.trip-calendar-day-toggle {
+  padding: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.trip-calendar-event { margin-top: .25rem; }
+.trip-calendar-event summary {
+  padding: .15rem .3rem; border-radius: 4px; background: #fff; color: var(--navy);
+  cursor: pointer; font-size: .78rem; font-weight: 700; line-height: 1.4;
+}
+.trip-calendar-event summary:focus-visible { outline: 2px solid var(--teal); }
+.trip-calendar-event-details { padding: .35rem; background: #fff; border: 1px solid var(--line); border-radius: 4px; font-size: .8rem; }
+.trip-calendar-event-details p { margin: .15rem 0; }
+.trip-calendar-event-details a { font-weight: 700; }
+.trip-calendar-empty { margin-bottom: 0; }
 .trip-item { display: grid; grid-template-columns: 1.3fr 1.6fr auto; gap: 1rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; }
 .trip-item h2 { margin: 0; font-size: 1.15rem; }
 .trip-item form { margin: 0; }
@@ -186,6 +224,15 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
 /* Auth */
 .auth-box { max-width: 420px; margin: 1.5rem auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.6rem; }
 .auth-box ul { margin: .2rem 0 0; padding-left: 1.2rem; color: var(--muted); font-size: .85rem; }
+.register-reassurance { padding: .65rem .8rem; background: var(--teal-soft); border-radius: 8px; font-weight: 700; }
+.quick-filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: .35rem 0 .8rem; }
+.quick-filter-label { color: var(--muted); font-size: .85rem; font-weight: 700; }
+.filter-chip {
+  display: inline-flex; align-items: center; padding: .35rem .75rem; border: 1px solid var(--teal);
+  border-radius: 999px; background: #fff; color: var(--teal); font-size: .9rem;
+  font-weight: 700; text-decoration: none;
+}
+.filter-chip:hover, .filter-chip.is-active { background: var(--teal); color: #fff; }
 
 .site-footer { border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: .85rem; padding: 1rem 0; }
 
@@ -195,6 +242,10 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
   .quick-search { grid-template-columns: 1fr; }
   .nav-links { gap: 1rem; }
   .trip-item, .trip-form { grid-template-columns: 1fr; }
+  .trip-calendar { padding: .65rem; }
+  .trip-calendar-weekdays, .trip-calendar-grid { gap: .15rem; }
+  .trip-calendar-day { min-height: 5rem; padding: .2rem; }
+  .trip-calendar-event summary { padding: .1rem .15rem; font-size: .72rem; }
   .detail-cover { min-height: 120px; }
   .member-cta { flex-direction: column; align-items: flex-start; }
 }

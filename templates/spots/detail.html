@@ -44,6 +44,15 @@
     {% if spot.nearest_station %}<p><strong>鄰近車站：</strong>{{ spot.nearest_station }}</p>{% endif %}
     <p class="transport-links">{{ spot.transport|external_urlize|linebreaksbr }}</p>
     <a class="btn btn-primary maps-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ maps_query|urlencode }}" target="_blank" rel="noopener noreferrer">在 Google Maps 開啟導航 ↗</a>
+    <a class="btn btn-outline lodging-link" href="https://taiwanstay.net.tw/" target="_blank" rel="noopener noreferrer" data-track="查詢周邊住宿">查詢周邊住宿 ↗</a>
+    <div class="map-embed">
+      <iframe
+        title="{{ spot.name }} 地圖位置"
+        src="https://maps.google.com/maps?q={{ maps_query|urlencode }}&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen></iframe>
+    </div>
     <p class="hint">班次、票價會調整，出發前請以官方查詢為準；本站不列出未核對的時刻。</p>
   {% else %}
     <p><strong>步行負擔：</strong>{{ walking_label }}</p>

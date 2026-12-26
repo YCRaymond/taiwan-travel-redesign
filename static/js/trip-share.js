@@ -23,25 +23,21 @@
 
   function copyWithFallback(text) {
     return new Promise(function (resolve, reject) {
+      var textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      var copied = false;
       try {
-        var textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        var copied;
-        try {
-          textarea.select();
-          copied = document.execCommand("copy");
-      } catch (error) {
-          reject(error);
-          return;
-        } finally {
-          textarea.remove();
+      textarea.select();
+      copied = document.execCommand("copy");
+      } finally {
+      textarea.remove();
       }
-        if (copied) resolve();
-        else reject(new Error("瀏覽器無法存取剪貼簿"));
+      if (copied) resolve();
+      else reject(new Error("瀏覽器無法存取剪貼簿"));
     });
   }
 

@@ -1,4 +1,5 @@
-from urllib.parse import quote
+from datetime import date
+from urllib.parse import parse_qs, quote, urlsplit
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
@@ -54,7 +55,27 @@ class SiteTests(TestCase):
         self.assertContains(r, 'target="_blank" rel="noopener noreferrer"')
         self.assertContains(r, 'href="https://www.railway.gov.tw/" target="_blank" rel="noopener noreferrer"')
         self.assertContains(r, "在 Google Maps 開啟導航")
+        self.assertContains(r, 'title="%s 地圖位置"' % spot.name)
+        self.assertContains(r, 'href="https://taiwanstay.net.tw/"')
+        self.assertContains(r, "maps.google.com/maps?q=")
         self.assertContains(r, quote(r.context["maps_query"], safe="/"))
+
+    def test_results_quick_filter_chips_toggle_filters_and_keep_other_query(self):
+        r = self.client.get(
+            reverse("spots:results"),
+            {"county": self.yunlin.pk, "theme": "family", "transit": "1", "walking": "mid", "q": "老街"},
+        )
+        transit_params = parse_qs(urlsplit(r.context["transit_toggle_url"]).query)
+        walking_params = parse_qs(urlsplit(r.context["walking_toggle_url"]).query)
+        self.assertNotIn("transit", transit_params)
+        self.assertEqual(transit_params["walking"], ["mid"])
+        self.assertEqual(walking_params["walking"], ["low"])
+        self.assertEqual(walking_params["transit"], ["1"])
+        self.assertEqual(walking_params["county"], [str(self.yunlin.pk)])
+        self.assertContains(r, "🚆 大眾運輸可達")
+        self.assertContains(r, "🚶 步行負擔輕鬆")
+        active_walking = self.client.get(reverse("spots:results"), {"walking": "low"})
+        self.assertNotIn("walking", parse_qs(urlsplit(active_walking.context["walking_toggle_url"]).query))
 
     def test_home_card_images_always_have_error_fallback(self):
         r = self.client.get(reverse("spots:home"))
@@ -108,14 +129,35 @@ class SiteTests(TestCase):
     def test_my_trip_has_copy_share_button_and_trip_fields(self):
         self.client.login(username="tester", password="Pass12345!x")
         spot = Spot.objects.first()
-        Favorite.objects.create(user=self.user, spot=spot, note="早上出發")
+        Favorite.objects.create(user=self.user, spot=spot, note="早上出發", planned_date=date(2026, 11, 8))
         r = self.client.get(reverse("spots:my_trip"))
         self.assertContains(r, "複製行程清單（分享給夥伴）")
+        self.assertContains(r, "行程月曆")
+        self.assertContains(r, 'id="tripCalendarPrevious"')
+        self.assertContains(r, 'id="tripCalendarNext"')
+        self.assertContains(r, 'id="tripCalendarToday"')
+        self.assertContains(r, 'value="2026-11-08" data-trip-date')
+        self.assertContains(r, "js/trip-calendar.js")
         self.assertContains(r, "data-trip-name")
         self.assertContains(r, "data-trip-location")
         self.assertContains(r, "data-trip-date")
         self.assertContains(r, "data-trip-note")
         self.assertContains(r, "js/trip-share.js")
+
+    def test_my_trip_calendar_guides_user_without_planned_dates(self):
+        self.client.login(username="tester", password="Pass12345!x")
+        Favorite.objects.create(user=self.user, spot=Spot.objects.first())
+        r = self.client.get(reverse("spots:my_trip"))
+        self.assertContains(r, "目前尚未排定出遊日期，請在下方景點行程填寫預計出遊日。")
+
+    def test_register_explains_minimal_information_and_password_fields(self):
+        r = self.client.get(reverse("accounts:register"))
+        self.assertContains(r, "免填真實姓名、電話或地址，只需帳號與密碼即可收藏行程。")
+        self.assertContains(r, "密碼至少 8 個字元")
+        self.assertContains(r, "請再次輸入相同密碼確認。")
+        self.assertContains(r, 'class="password-toggle" data-target="id_password1"')
+        self.assertContains(r, 'class="password-toggle" data-target="id_password2"')
+        self.assertNotContains(r, "Enter the same password as before")
 
     def test_register(self):
         r = self.client.post(
