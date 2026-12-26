@@ -5,12 +5,18 @@
   var monthLabel = document.getElementById("tripCalendarMonth");
   var emptyMessage = document.getElementById("tripCalendarEmpty");
   var monthEmptyMessage = document.getElementById("tripCalendarMonthEmpty");
-  if (!grid || !monthLabel || !emptyMessage || !monthEmptyMessage) return;
+  var detailPanel = document.getElementById("tripCalendarDetailPanel");
+  var previousButton = document.getElementById("tripCalendarPrevious");
+  var nextButton = document.getElementById("tripCalendarNext");
+  var todayButton = document.getElementById("tripCalendarToday");
+  if (!grid || !monthLabel || !emptyMessage || !monthEmptyMessage || !detailPanel ||
+      !previousButton || !nextButton || !todayButton) return;
 
   var today = new Date();
   var displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   var items = Array.prototype.slice.call(document.querySelectorAll("[data-trip-item]"));
   var weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+  var selectedDate = null;
 
   function readEvents() {
     return items.reduce(function (events, item) {
@@ -45,26 +51,50 @@
     return element;
   }
 
-  function makeEvent(event) {
-    var details = document.createElement("details");
-    details.className = "trip-calendar-event";
-    var summary = document.createElement("summary");
-    summary.textContent = event.name;
-    summary.title = event.name;
+  function formatDate(date) {
+    return date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日";
+  }
 
-    var detailPanel = document.createElement("div");
-    detailPanel.className = "trip-calendar-event-details";
-    detailPanel.appendChild(makeTextElement("strong", "", event.name));
-    detailPanel.appendChild(makeTextElement("p", "", event.location));
-    detailPanel.appendChild(makeTextElement("p", "", "備註：" + (event.note || "尚未填寫")));
-    var link = document.createElement("a");
-    link.href = event.href;
-    link.textContent = "查看景點詳情";
-    detailPanel.appendChild(link);
+  function previewDate(key) {
+    selectedDate = key;
+    Array.prototype.forEach.call(grid.querySelectorAll(".trip-calendar-day"), function (day) {
+      var selected = day.getAttribute("data-date-key") === key;
+      day.classList.toggle("is-selected", selected);
+      var button = day.querySelector(".trip-calendar-day-toggle");
+      if (button) button.setAttribute("aria-pressed", String(selected));
+    });
+    renderDetails(readEvents().filter(function (event) { return event.key === key; }));
+  }
 
-    details.appendChild(summary);
-    details.appendChild(detailPanel);
-    return details;
+  function renderDetails(events) {
+    detailPanel.replaceChildren();
+    if (!selectedDate || !events.length) {
+      detailPanel.appendChild(makeTextElement(
+        "p",
+        "trip-calendar-detail-placeholder",
+        "選擇或移到有行程的日期，即可查看景點與備註。"
+      ));
+      return;
+    }
+
+    var date = events[0].date;
+    detailPanel.appendChild(makeTextElement("h3", "trip-calendar-detail-date", formatDate(date) + " 行程"));
+    var list = document.createElement("div");
+    list.className = "trip-calendar-detail-list";
+    events.forEach(function (event) {
+      var card = document.createElement("article");
+      card.className = "trip-calendar-detail-card";
+      card.appendChild(makeTextElement("strong", "trip-calendar-detail-name", event.name));
+      card.appendChild(makeTextElement("p", "trip-calendar-detail-date", "預計出遊日：" + formatDate(event.date)));
+      card.appendChild(makeTextElement("p", "trip-calendar-detail-location", event.location));
+      card.appendChild(makeTextElement("p", "trip-calendar-detail-note", "備註：" + (event.note || "尚未填寫")));
+      var link = document.createElement("a");
+      link.href = event.href;
+      link.textContent = "查看景點詳情 →";
+      card.appendChild(link);
+      list.appendChild(card);
+    });
+    detailPanel.appendChild(list);
   }
 
   function render() {
@@ -86,6 +116,20 @@
     monthLabel.textContent = year + " 年 " + (month + 1) + " 月";
     emptyMessage.hidden = events.length > 0;
     monthEmptyMessage.hidden = events.length === 0 || monthHasEvents;
+
+    if (selectedDate && !eventsByDate[selectedDate]) selectedDate = null;
+    if (!selectedDate && monthHasEvents) {
+      var todayKey = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+      ].join("-");
+      selectedDate = eventsByDate[todayKey] ? todayKey :
+        events.find(function (event) {
+          return event.date.getFullYear() === year && event.date.getMonth() === month;
+        }).key;
+    }
+
     grid.replaceChildren();
 
     for (let index = 0; index < cellCount; index += 1) {
@@ -100,10 +144,20 @@
       day.className = "trip-calendar-day";
       if (date.getMonth() !== month) day.classList.add("is-outside");
       if (dayEvents.length) day.classList.add("has-events");
+      if (date.getDay() === 0) day.classList.add("is-sunday");
+      if (date.getDay() === 6) day.classList.add("is-saturday");
+      if (
+        date.getFullYear() === today.getFullYear() &&
+        date.getMonth() === today.getMonth() &&
+        date.getDate() === today.getDate()
+      ) day.classList.add("is-today");
+      if (key === selectedDate) day.classList.add("is-selected");
+      day.setAttribute("data-date-key", key);
       day.setAttribute("role", "group");
       day.setAttribute(
         "aria-label",
-        date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日，" + weekdays[date.getDay()]
+        formatDate(date) + "，" + weekdays[date.getDay()] +
+          (dayEvents.length ? "，" + dayEvents.length + " 個行程" : "")
       );
 
       let dayNumber;
@@ -112,58 +166,67 @@
         dayNumber.type = "button";
         dayNumber.className = "trip-calendar-day-number trip-calendar-day-toggle";
         dayNumber.textContent = String(date.getDate());
-        dayNumber.setAttribute("aria-expanded", "false");
+        dayNumber.setAttribute("data-track", "出遊日程表：查看日期");
+        dayNumber.setAttribute("aria-pressed", String(key === selectedDate));
         dayNumber.setAttribute(
           "aria-label",
-          "展開或收合 " + date.getFullYear() + " 年 " + (date.getMonth() + 1) + " 月 " + date.getDate() + " 日的行程"
+          "查看 " + formatDate(date) + "的行程"
         );
+        dayNumber.addEventListener("click", function () { previewDate(key); });
       } else {
         dayNumber = makeTextElement("span", "trip-calendar-day-number", String(date.getDate()));
       }
+      if (day.classList.contains("is-today")) {
+        dayNumber.classList.add("trip-calendar-today-badge");
+        dayNumber.title = "今天";
+      }
       day.appendChild(dayNumber);
-      dayEvents.forEach(function (event) {
-        day.appendChild(makeEvent(event));
-      });
       if (dayEvents.length) {
-        const setEventsOpen = function (open) {
-          Array.prototype.forEach.call(day.querySelectorAll("details"), function (details) {
-            details.open = open;
-          });
-          dayNumber.setAttribute("aria-expanded", String(open));
-        };
-        dayNumber.addEventListener("click", function () {
-          var details = Array.prototype.slice.call(day.querySelectorAll("details"));
-          setEventsOpen(details.some(function (item) { return !item.open; }));
+        day.appendChild(makeTextElement("span", "trip-calendar-day-dot", ""));
+        dayEvents.slice(0, 2).forEach(function (event) {
+          var badge = document.createElement("button");
+          badge.type = "button";
+          badge.className = "trip-calendar-event";
+          badge.textContent = event.name;
+          badge.setAttribute("data-track", "出遊日程表：查看景點");
+          badge.title = event.name + "；" + (event.note || "尚未填寫備註");
+          badge.setAttribute("aria-label", event.name + "，" + (event.note || "尚未填寫備註"));
+          badge.addEventListener("click", function () { previewDate(key); });
+          badge.addEventListener("mouseenter", function () { previewDate(key); });
+          badge.addEventListener("focus", function () { previewDate(key); });
+          day.appendChild(badge);
         });
-        Array.prototype.forEach.call(day.querySelectorAll("details"), function (details) {
-          details.addEventListener("toggle", function () {
-            var allOpen = Array.prototype.every.call(day.querySelectorAll("details"), function (item) { return item.open; });
-            dayNumber.setAttribute("aria-expanded", String(allOpen));
-          });
-        });
-        day.addEventListener("mouseenter", function () {
-          setEventsOpen(true);
-        });
-        day.addEventListener("mouseleave", function () {
-          if (!this.contains(document.activeElement)) {
-            setEventsOpen(false);
-          }
-        });
+        if (dayEvents.length > 2) {
+          var more = document.createElement("button");
+          more.type = "button";
+          more.className = "trip-calendar-more";
+          more.textContent = "+" + (dayEvents.length - 2) + " 筆";
+          more.setAttribute("data-track", "出遊日程表：查看更多行程");
+          more.setAttribute("aria-label", "查看其餘 " + (dayEvents.length - 2) + " 個行程");
+          more.addEventListener("click", function () { previewDate(key); });
+          day.appendChild(more);
+        }
+        day.addEventListener("mouseenter", function () { previewDate(key); });
+        day.addEventListener("focusin", function () { previewDate(key); });
       }
       grid.appendChild(day);
     }
+    renderDetails(selectedDate ? eventsByDate[selectedDate] || [] : []);
   }
 
-  document.getElementById("tripCalendarPrevious").addEventListener("click", function () {
+  previousButton.addEventListener("click", function () {
     displayedMonth.setMonth(displayedMonth.getMonth() - 1);
+    selectedDate = null;
     render();
   });
-  document.getElementById("tripCalendarNext").addEventListener("click", function () {
+  nextButton.addEventListener("click", function () {
     displayedMonth.setMonth(displayedMonth.getMonth() + 1);
+    selectedDate = null;
     render();
   });
-  document.getElementById("tripCalendarToday").addEventListener("click", function () {
+  todayButton.addEventListener("click", function () {
     displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    selectedDate = null;
     render();
   });
 

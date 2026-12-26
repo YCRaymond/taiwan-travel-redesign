@@ -52,8 +52,13 @@
 
 <section>
   <h2>熱門景點</h2>
-  <div class="card-grid">
+  <div class="card-grid popular-grid">
     {% for spot in popular %}{% include "spots/_card.html" %}{% endfor %}
+  </div>
+  <div class="popular-more">
+    <a class="btn btn-primary" href="{% url 'spots:results' %}" data-track="首頁：查看更多景點">
+      查看更多景點（共 {{ total_spots }} 處）→
+    </a>
   </div>
 </section>
 

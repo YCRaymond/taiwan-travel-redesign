@@ -49,7 +49,7 @@ class SiteTests(TestCase):
         self.assertContains(r, 'href="/spots/" data-track="清除全部篩選"')
 
     def test_detail_transport_links_and_maps_navigation(self):
-        spot = Spot.objects.filter(transport__contains="https://").first()
+        spot = Spot.objects.filter(transport__contains="https://www.railway.gov.tw/").first()
         self.assertIsNotNone(spot)
         r = self.client.get(reverse("spots:detail", args=[spot.pk]), {"tab": "transport"})
         self.assertContains(r, 'target="_blank" rel="noopener noreferrer"')
@@ -84,6 +84,14 @@ class SiteTests(TestCase):
             r.content.count(b'class="cover-img"'),
             r.content.count(b'onerror="this.onerror=null;this.src='),
         )
+
+    def test_home_shows_eight_popular_spots_and_all_spots_link(self):
+        r = self.client.get(reverse("spots:home"))
+        self.assertEqual(len(r.context["popular"]), 8)
+        self.assertEqual(r.context["total_spots"], 49)
+        self.assertContains(r, 'data-track="首頁：查看更多景點"')
+        self.assertContains(r, "查看更多景點（共 49 處）→")
+        self.assertContains(r, 'href="/spots/" data-track="首頁：查看更多景點"')
 
     def test_county_name_keyword_shows_hint(self):
         # P5：輸入「雲林」當關鍵字，會出現跨縣市結果與改用地區篩選的提示
@@ -132,10 +140,12 @@ class SiteTests(TestCase):
         Favorite.objects.create(user=self.user, spot=spot, note="早上出發", planned_date=date(2026, 11, 8))
         r = self.client.get(reverse("spots:my_trip"))
         self.assertContains(r, "複製行程清單（分享給夥伴）")
-        self.assertContains(r, "行程月曆")
+        self.assertContains(r, "出遊日程表")
         self.assertContains(r, 'id="tripCalendarPrevious"')
         self.assertContains(r, 'id="tripCalendarNext"')
         self.assertContains(r, 'id="tripCalendarToday"')
+        self.assertContains(r, 'id="tripCalendarDetailPanel"')
+        self.assertContains(r, "點擊日期檢視當日預計造訪景點與備註")
         self.assertContains(r, 'value="2026-11-08" data-trip-date')
         self.assertContains(r, "js/trip-calendar.js")
         self.assertContains(r, "data-trip-name")
@@ -178,3 +188,27 @@ class SiteTests(TestCase):
         n = Spot.objects.count()
         call_command("seed_data", verbosity=0)
         self.assertEqual(Spot.objects.count(), n)
+        self.assertEqual(n, 49)
+
+    def test_added_seed_spots_have_complete_data_and_commons_photos(self):
+        from .management.commands.seed_data import PHOTO_MAP, SPOTS
+
+        added_spots = SPOTS[-15:]
+        self.assertEqual(len(added_spots), 15)
+        for spot in added_spots:
+            with self.subTest(spot=spot["name"]):
+                self.assertTrue(spot["county"])
+                self.assertTrue(spot["town"])
+                self.assertTrue(spot["themes"])
+                self.assertTrue(spot["summary"])
+                self.assertTrue(spot["description"])
+                self.assertIn("https://", spot["transport"])
+                self.assertTrue(spot["friendly"])
+                self.assertIn(spot["walking"], ("low", "mid", "high"))
+                self.assertIsInstance(spot["transit"], bool)
+                self.assertTrue(spot["url"])
+                self.assertTrue(
+                    PHOTO_MAP[spot["name"]].startswith(
+                        "https://commons.wikimedia.org/wiki/Special:FilePath/"
+                    )
+                )

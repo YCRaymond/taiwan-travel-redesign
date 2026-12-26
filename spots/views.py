@@ -61,7 +61,8 @@ def _published():
 
 
 def home(request):
-    popular = _published()[:6]
+    published = _published()
+    popular = published[:8]
     return render(
         request,
         "spots/home.html",
@@ -69,6 +70,7 @@ def home(request):
             "counties": County.objects.all(),
             "themes": Theme.objects.all(),
             "popular": popular,
+            "total_spots": published.count(),
             "flows": FLOWS,
         },
     )
