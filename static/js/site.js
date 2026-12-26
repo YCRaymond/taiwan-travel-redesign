@@ -47,6 +47,19 @@
     });
   }
 
+  // Keep the theme navigation state in sync with the homepage anchor.
+  var themeNav = document.querySelector("[data-theme-nav]");
+  function updateThemeNav() {
+    var isThemes = window.location.hash === "#themes";
+    if (themeNav) {
+      themeNav.classList.toggle("active", isThemes);
+      if (isThemes) themeNav.setAttribute("aria-current", "location");
+      else themeNav.removeAttribute("aria-current");
+    }
+  }
+  updateThemeNav();
+  window.addEventListener("hashchange", updateThemeNav);
+
   // 密碼顯示／隱藏切換（整合自組員 A）
   document.querySelectorAll(".password-toggle").forEach(function (toggleBtn) {
     var input = document.getElementById(toggleBtn.getAttribute("data-target"));

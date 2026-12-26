@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load linkify %}
 {% block title %}{{ spot.name }}｜臺灣觀光資訊網{% endblock %}
 {% block content %}
 <p class="crumb"><a href="{% url 'spots:home' %}">首頁</a> / <a href="{{ back_url }}">查詢結果</a> / 景點詳情</p>
@@ -41,7 +42,8 @@
     </details>
   {% elif tab == 'transport' %}
     {% if spot.nearest_station %}<p><strong>鄰近車站：</strong>{{ spot.nearest_station }}</p>{% endif %}
-    <p>{{ spot.transport|urlize|linebreaksbr }}</p>
+    <p class="transport-links">{{ spot.transport|external_urlize|linebreaksbr }}</p>
+    <a class="btn btn-primary maps-link" href="https://www.google.com/maps/search/?api=1&amp;query={{ maps_query|urlencode }}" target="_blank" rel="noopener noreferrer">在 Google Maps 開啟導航 ↗</a>
     <p class="hint">班次、票價會調整，出發前請以官方查詢為準；本站不列出未核對的時刻。</p>
   {% else %}
     <p><strong>步行負擔：</strong>{{ walking_label }}</p>

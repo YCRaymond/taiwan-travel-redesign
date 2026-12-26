@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
@@ -34,6 +36,33 @@ class SiteTests(TestCase):
         self.assertTrue(r.context["spots"])
         self.assertTrue(all(s.county_id == self.yunlin.pk for s in r.context["spots"]))
         self.assertIn(("地區", "雲林縣"), r.context["conditions"])
+
+    def test_theme_navigation_targets_and_highlights_home_section(self):
+        r = self.client.get(reverse("spots:home"))
+        self.assertContains(r, 'href="/#themes" data-theme-nav')
+        self.assertContains(r, 'id="themes"')
+
+    def test_results_condition_actions_preserve_and_clear_filters(self):
+        r = self.client.get(reverse("spots:results"), {"county": self.yunlin.pk, "theme": "family"})
+        self.assertContains(r, f'href="/search/?county={self.yunlin.pk}&amp;theme=family"')
+        self.assertContains(r, 'href="/spots/" data-track="清除全部篩選"')
+
+    def test_detail_transport_links_and_maps_navigation(self):
+        spot = Spot.objects.filter(transport__contains="https://").first()
+        self.assertIsNotNone(spot)
+        r = self.client.get(reverse("spots:detail", args=[spot.pk]), {"tab": "transport"})
+        self.assertContains(r, 'target="_blank" rel="noopener noreferrer"')
+        self.assertContains(r, 'href="https://www.railway.gov.tw/" target="_blank" rel="noopener noreferrer"')
+        self.assertContains(r, "在 Google Maps 開啟導航")
+        self.assertContains(r, quote(r.context["maps_query"], safe="/"))
+
+    def test_home_card_images_always_have_error_fallback(self):
+        r = self.client.get(reverse("spots:home"))
+        self.assertGreater(r.content.count(b'class="cover-img"'), 0)
+        self.assertEqual(
+            r.content.count(b'class="cover-img"'),
+            r.content.count(b'onerror="this.onerror=null;this.src='),
+        )
 
     def test_county_name_keyword_shows_hint(self):
         # P5：輸入「雲林」當關鍵字，會出現跨縣市結果與改用地區篩選的提示
@@ -75,6 +104,18 @@ class SiteTests(TestCase):
         self.assertContains(self.client.get(reverse("spots:my_trip")), spot.name)
         self.client.post(reverse("spots:toggle_favorite", args=[spot.pk]))
         self.assertFalse(Favorite.objects.filter(user=self.user, spot=spot).exists())
+
+    def test_my_trip_has_copy_share_button_and_trip_fields(self):
+        self.client.login(username="tester", password="Pass12345!x")
+        spot = Spot.objects.first()
+        Favorite.objects.create(user=self.user, spot=spot, note="早上出發")
+        r = self.client.get(reverse("spots:my_trip"))
+        self.assertContains(r, "複製行程清單（分享給夥伴）")
+        self.assertContains(r, "data-trip-name")
+        self.assertContains(r, "data-trip-location")
+        self.assertContains(r, "data-trip-date")
+        self.assertContains(r, "data-trip-note")
+        self.assertContains(r, "js/trip-share.js")
 
     def test_register(self):
         r = self.client.post(

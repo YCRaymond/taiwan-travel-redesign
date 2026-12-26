@@ -102,6 +102,7 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
 .theme-list a { display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .7rem .9rem; text-decoration: none; color: var(--ink); }
 .theme-list strong { display: block; color: var(--navy); }
 .theme-list span { color: var(--muted); font-size: .85rem; }
+.theme-list:target { outline: 3px solid var(--teal); outline-offset: .5rem; border-radius: var(--radius); scroll-margin-top: 1rem; }
 .member-cta {
   margin-top: 2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   background: var(--teal-soft); border-radius: var(--radius); padding: 1.1rem 1.3rem;
@@ -128,6 +129,7 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
 .cond-summary dl div { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; font-size: .9rem; }
 .cond-summary dt { background: var(--teal-soft); color: var(--teal); font-weight: 700; padding: .15rem .55rem; }
 .cond-summary dd { margin: 0; padding: .15rem .6rem; }
+.condition-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .count { margin: .3rem 0 .7rem; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
@@ -162,6 +164,8 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
 .tabs a.on { background: var(--navy); color: #fff; border-color: var(--navy); }
 .tab-panel { background: #fff; border: 1px solid var(--line); border-radius: 0 var(--radius) var(--radius) var(--radius); padding: 1.1rem 1.3rem; }
 .tab-panel details summary { cursor: pointer; color: var(--teal); font-weight: 700; }
+.transport-links a { font-weight: 700; text-decoration-thickness: .12em; text-underline-offset: .15em; overflow-wrap: anywhere; }
+.maps-link { margin-top: .35rem; }
 .decide { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.3rem; margin-top: 1rem; max-width: 520px; }
 .decide h2 { margin-top: 0; }
 .decide form { margin: 0; }
@@ -171,6 +175,8 @@ input:focus, select:focus { outline: 3px solid #9cc9bf; border-color: var(--teal
 
 /* My trip */
 .trip-list { display: grid; gap: .8rem; }
+.trip-share { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin: 1rem 0; }
+.trip-share-status { color: var(--teal); font-weight: 700; }
 .trip-item { display: grid; grid-template-columns: 1.3fr 1.6fr auto; gap: 1rem; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; }
 .trip-item h2 { margin: 0; font-size: 1.15rem; }
 .trip-item form { margin: 0; }

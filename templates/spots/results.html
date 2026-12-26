@@ -13,7 +13,10 @@
     {% endfor %}
   </dl>
   <p class="count">共 <strong>{{ spots|length }}</strong> 筆{% if result_counties %}，分布於：{{ result_counties|join:"、" }}{% endif %}</p>
-  <a class="btn btn-outline" href="{{ edit_url }}">修改查詢條件</a>
+  <div class="condition-actions">
+    <a class="btn btn-primary" href="{{ edit_url }}" data-track="修改查詢條件">修改條件</a>
+    <a class="btn btn-outline" href="{% url 'spots:results' %}" data-track="清除全部篩選">清除全部篩選</a>
+  </div>
 </section>
 
 {% if county_hint %}

@@ -181,6 +181,9 @@ def detail(request, pk):
 
     is_fav = request.user.is_authenticated and Favorite.objects.filter(user=request.user, spot=spot).exists()
     nearby = _published().filter(county=spot.county).exclude(pk=spot.pk)[:3]
+    maps_query = f"{spot.county.name}{spot.town.name}{spot.name}"
+    if spot.address and spot.address != maps_query:
+        maps_query = f"{maps_query} {spot.address}"
 
     return render(
         request,
@@ -188,6 +191,7 @@ def detail(request, pk):
         {
             "spot": spot,
             "tab": tab,
+            "maps_query": maps_query,
             "back": back,
             "back_url": back_url,
             "is_fav": is_fav,

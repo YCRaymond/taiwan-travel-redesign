@@ -79,6 +79,11 @@
     const text = (el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
     const href = el.getAttribute("href") || "";
 
+    if (el.hasAttribute("data-track")) {
+      sendEvent("click", el.getAttribute("data-track"), { href: href }, 0, true);
+      return;
+    }
+
     if (el.id === "btn-big-font" || el.hasAttribute("data-big-font") || text.includes("大字模式")) {
       sendEvent("toggle_big_font", text || "切換大字模式", {}, 0, false);
       return;

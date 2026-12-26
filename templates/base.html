@@ -27,7 +27,7 @@
       <ul class="nav-links">
         <li><a href="{% url 'spots:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">首頁</a></li>
         <li><a href="{% url 'spots:search' %}" class="{% if request.resolver_match.url_name == 'search' or request.resolver_match.url_name == 'results' %}active{% endif %}">景點查詢</a></li>
-        <li><a href="{% url 'spots:home' %}#themes">旅遊主題</a></li>
+        <li><a href="{% url 'spots:home' %}#themes" data-theme-nav>旅遊主題</a></li>
         {% if user.is_authenticated %}
         <li><a href="{% url 'spots:my_trip' %}" class="{% if request.resolver_match.url_name == 'my_trip' %}active{% endif %}">我的行程</a></li>
         {% endif %}

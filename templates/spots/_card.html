@@ -4,7 +4,7 @@
     {% if spot.image_url %}
     <img class="cover-img" src="{{ spot.image_url }}" alt="{{ spot.name }}" referrerpolicy="no-referrer" loading="lazy" onerror="this.onerror=null;this.src='{% static 'images/travel-illustration.jpg' %}'">
     {% else %}
-    <img class="cover-img" src="{% static 'images/travel-illustration.jpg' %}" alt="{{ spot.name }}" loading="lazy">
+    <img class="cover-img" src="{% static 'images/travel-illustration.jpg' %}" alt="{{ spot.name }}" loading="lazy" onerror="this.onerror=null;this.src='{% static 'images/travel-illustration.jpg' %}'">
     {% endif %}
     <span class="views">點閱 {{ spot.views }}</span>
   </div>
